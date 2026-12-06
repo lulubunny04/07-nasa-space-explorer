@@ -46,31 +46,53 @@ async function getSpaceImages() {
   `;
   getImagesButton.disabled = true;
 
-  const apiUrl = new URL('https://api.nasa.gov/planetary/apod');
-  apiUrl.search = new URLSearchParams({
-    start_date: startDate,
-    end_date: endDate,
-    api_key: 'DEMO_KEY'
-  });
-
   try {
-    const response = await fetch(apiUrl);
-    if (!response.ok) {
-      throw new Error(`NASA API returned ${response.status}`);
-    }
-
-    const entries = await response.json();
+    const entries = await getApodEntries(startDate, endDate);
     showGallery(entries);
   } catch (error) {
     console.error('Unable to load NASA space images:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     gallery.innerHTML = `
       <div class="placeholder" role="alert">
-        <p>Sorry, we couldn't load the space photos. Please try again later.</p>
+        <p>NASA's APOD feed couldn't load the space photos. Please try again later.</p>
+        <p class="error-details">${escapeHTML(errorMessage)}</p>
       </div>
     `;
   } finally {
     getImagesButton.disabled = false;
   }
+}
+
+async function getApodEntries(startDate, endDate) {
+  const entries = [];
+  let page = 1;
+  let pageEntries = [];
+
+  do {
+    const apiUrl = new URL('https://science.nasa.gov/wp-json/wp/v2/apod-basic');
+    apiUrl.search = new URLSearchParams({
+      date_from: toLegacyDate(startDate),
+      date_to: toLegacyDate(endDate),
+      per_page: '25',
+      page: String(page)
+    });
+
+    const response = await fetch(apiUrl);
+    if (!response.ok) {
+      const errorDetails = await response.text();
+      throw new Error(`NASA APOD feed returned HTTP ${response.status}. ${errorDetails}`);
+    }
+
+    pageEntries = await response.json();
+    entries.push(...pageEntries);
+    page += 1;
+  } while (pageEntries.length === 25);
+
+  return entries;
+}
+
+function toLegacyDate(date) {
+  return date.slice(2).replaceAll('-', '');
 }
 
 function showGallery(entries) {
@@ -85,7 +107,19 @@ function showGallery(entries) {
 
   gallery.innerHTML = entries.map((entry, index) => {
     if (entry.media_type === 'image') {
-      const imageUrl = entry.hdurl || entry.url;
+      const imageUrl = entry.hdurl;
+      if (!imageUrl) {
+        return `
+          <article class="gallery-item video-item">
+            <h2 class="item-title">${escapeHTML(entry.title)}</h2>
+            <p class="item-date">${escapeHTML(entry.date)}</p>
+            <a href="${escapeHTML(entry.permalink)}" target="_blank" rel="noopener noreferrer">
+              View this APOD entry
+            </a>
+          </article>
+        `;
+      }
+
       return `
         <button class="gallery-item" type="button" data-entry-index="${index}">
           <img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(entry.title)}" />
@@ -100,8 +134,8 @@ function showGallery(entries) {
         <div class="video-placeholder" aria-hidden="true">▶</div>
         <h2 class="item-title">${escapeHTML(entry.title)}</h2>
         <p class="item-date">${escapeHTML(entry.date)}</p>
-        <a href="${escapeHTML(entry.url)}" target="_blank" rel="noopener noreferrer">
-          Watch this video on NASA's APOD page
+        <a href="${escapeHTML(entry.permalink)}" target="_blank" rel="noopener noreferrer">
+          View this video or media on NASA's APOD page
         </a>
       </article>
     `;
@@ -129,11 +163,12 @@ function escapeHTML(value) {
 }
 
 function openImageDetails(entry) {
-  document.getElementById('modalImage').src = entry.hdurl || entry.url;
+  document.getElementById('modalImage').src = entry.hdurl;
   document.getElementById('modalImage').alt = entry.title;
   document.getElementById('modalTitle').textContent = entry.title;
   document.getElementById('modalDate').textContent = entry.date;
-  document.getElementById('modalExplanation').textContent = entry.explanation;
+  const explanation = new DOMParser().parseFromString(entry.explanation, 'text/html').body.textContent;
+  document.getElementById('modalExplanation').textContent = explanation;
   imageModal.showModal();
 }
 

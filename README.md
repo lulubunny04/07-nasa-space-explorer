@@ -10,4 +10,4 @@ You'll get to use your skills to build something that's actually connected to re
 - It also includes built-in logic (in `dateRange.js`) to handle the valid APOD date range—from June 16, 1995 to today. No need to modify it.
 - All your custom JavaScript should go in `script.js`. That's where you'll write the code that fetches data and displays your gallery.
 
-The app requests Astronomy Picture of the Day (APOD) entries for the selected date range using NASA's `DEMO_KEY`. NASA limits requests made with this shared key, so if you reach the limit, create a key at [api.nasa.gov](https://api.nasa.gov/) and replace `DEMO_KEY` in `js/script.js` with your key. Keep personal API keys private and do not commit them to a public repository.
+The app loads Astronomy Picture of the Day (APOD) entries for the selected date range from NASA's [APOD Basic JSON feed](https://science.nasa.gov/wp-json/wp/v2/apod-basic). It converts selected dates to the feed's `YYMMDD` format and fetches additional pages when a date range has more than 25 entries. This feed does not require an API key.
