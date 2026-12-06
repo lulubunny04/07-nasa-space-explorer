@@ -8,6 +8,13 @@ You'll get to use your skills to build something that's actually connected to re
 ## Starter Files
 - The provided files include a NASA logo, date inputs, a button, a placeholder for your gallery, and basic layout and styling to help you get started.
 - It also includes built-in logic (in `dateRange.js`) to handle the valid APOD date range—from June 16, 1995 to today. No need to modify it.
-- All your custom JavaScript should go in `script.js`. That's where you'll write the code that fetches data and displays your gallery.
+- The app interface and NASA API logic are in `js/script.js`; PWA caching is handled separately in `service-worker.js`.
 
 The app loads Astronomy Picture of the Day (APOD) entries for the selected date range from NASA's [APOD Basic JSON feed](https://science.nasa.gov/wp-json/wp/v2/apod-basic). It converts selected dates to the feed's `YYMMDD` format and fetches additional pages when a date range has more than 25 entries. This feed does not require an API key.
+
+## Progressive Web App features
+- The web app manifest enables a standalone display when installed.
+- A service worker caches the app shell and uses network-first caching for APOD results, so previously loaded date ranges can be viewed offline.
+- Use the **Install app** button when your browser offers installation, or **Enable notifications** to request notification permission.
+
+Service workers and notifications require a secure context, such as HTTPS or `localhost`.

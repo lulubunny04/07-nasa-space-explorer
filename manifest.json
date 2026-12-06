@@ -1,0 +1,18 @@
+{
+  "name": "NASA Space Explorer",
+  "short_name": "Space Explorer",
+  "description": "Explore NASA's Astronomy Picture of the Day.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "icons": [
+    {
+      "src": "img/space-explorer-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

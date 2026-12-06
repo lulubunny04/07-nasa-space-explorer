@@ -19,6 +19,38 @@ body {
   margin: 0 auto;
 }
 
+.offline-status {
+  margin: 0 auto 16px;
+  padding: 12px 16px;
+  border: 1px solid #fc3d21;
+  border-radius: 6px;
+  background: #351b20;
+  color: #fff;
+  text-align: center;
+}
+
+.app-features {
+  margin: 0 auto 20px;
+  text-align: center;
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.app-actions button {
+  width: auto;
+}
+
+.feature-message {
+  min-height: 1.5em;
+  margin-top: 8px;
+  color: #c5cad8;
+}
+
 /* Header */
 .site-header {
   display: flex;
